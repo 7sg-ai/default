@@ -1,0 +1,71 @@
+apiVersion: tdf.7sg.ai/v1
+kind: TargetDefinition
+metadata:
+  name: model-serving-rke2-navaneet
+  version: 1.0.0
+  displayName: RKE2 cell2 GPU node for model-serving
+  description: >
+    On-prem RKE2 target for the model-serving IDE apps.
+    Namespace platform-sherpa-navaneet. GPU node node-151-185-34-51
+    advertises nvidia.com/gpu and taints nvidia.com/gpu=true:NoSchedule.
+    The kubeconfig is vault secret navaneet-dev-kubeconfig. This file stores
+    the ref only. This target is not the GCE GPU VM.
+  tags:
+    provider: onprem
+    geo: cell2
+    tier: gpu-node
+target:
+  provider: onprem
+  regions:
+    - cell2
+  geography:
+    continent: eu
+    country: eu
+  networking:
+    defaultNetworkPolicy: private
+  services:
+    - name: rke2
+      type: kubernetes
+      providerService: RKE2
+      endpoints:
+        api: https://217.18.55.193:6443
+      defaults:
+        namespace: platform-sherpa-navaneet
+      capabilities:
+        gpuTypes:
+          - RTX6000
+        gpuResource: nvidia.com/gpu
+        taint: nvidia.com/gpu=true:NoSchedule
+        kubeContext: navaneet-dev
+      quotas:
+        maxGPUs: 2
+        maxCPUCores: 56
+        maxMemoryGiB: 315
+      availability:
+        slaTier: best-effort
+    - name: zot
+      type: container-registry
+      providerService: Zot
+  infrastructure:
+    cluster: dev-cluster-cell2
+    node: node-151-185-34-51
+    gpuResource: nvidia.com/gpu
+    taint: nvidia.com/gpu=true:NoSchedule
+  credentialProfiles:
+    - name: kube
+      source: internal_vault
+      required: true
+      kind: cli_config
+      ref: navaneet-dev-kubeconfig
+    - name: zot
+      source: internal_vault
+      required: false
+      purpose: registry
+      kind: registry_docker_config
+      ref: zot-push
+    - name: ngc
+      source: internal_vault
+      required: false
+      purpose: runtime
+      kind: api_key
+      ref: ngc-api-key
