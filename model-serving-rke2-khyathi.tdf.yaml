@@ -1,0 +1,72 @@
+apiVersion: tdf.7sg.ai/v1
+kind: TargetDefinition
+metadata:
+  name: model-serving-rke2-khyathi
+  version: 1.0.0
+  displayName: RKE2 khyathi GPU node for model-serving
+  description: >
+    On-prem RKE2 target for the model-serving IDE apps on khyathi-cluster.
+    Namespace model-serving. GPU node jl-vm-589114 (2x RTX PRO 6000)
+    advertises nvidia.com/gpu and taints nvidia.com/gpu=true:NoSchedule.
+    The API is reached from Sherpa through the khyathi-bridge Cloudflare
+    connector. The kubeconfig is vault secret khyathi-model-serving-kubeconfig.
+    This file stores the ref only.
+  tags:
+    provider: onprem
+    geo: khyathi
+    tier: gpu-node
+target:
+  provider: onprem
+  regions:
+    - khyathi
+  geography:
+    continent: asia
+    country: in
+  networking:
+    defaultNetworkPolicy: private
+  services:
+    - name: rke2
+      type: kubernetes
+      providerService: RKE2
+      endpoints:
+        api: https://khyathi-api.khyathi-bridge.svc.cluster.local:443
+      defaults:
+        namespace: model-serving
+      capabilities:
+        gpuTypes:
+          - RTX6000
+        gpuResource: nvidia.com/gpu
+        taint: nvidia.com/gpu=true:NoSchedule
+        kubeContext: khyathi-model-serving
+      quotas:
+        maxGPUs: 2
+        maxCPUCores: 56
+        maxMemoryGiB: 314
+      availability:
+        slaTier: best-effort
+    - name: zot
+      type: container-registry
+      providerService: Zot
+  infrastructure:
+    cluster: khyathi-cluster
+    node: jl-vm-589114
+    gpuResource: nvidia.com/gpu
+    taint: nvidia.com/gpu=true:NoSchedule
+  credentialProfiles:
+    - name: kube
+      source: internal_vault
+      required: true
+      kind: cli_config
+      ref: khyathi-model-serving-kubeconfig
+    - name: zot
+      source: internal_vault
+      required: false
+      purpose: registry
+      kind: registry_docker_config
+      ref: zot-push
+    - name: ngc
+      source: internal_vault
+      required: false
+      purpose: runtime
+      kind: api_key
+      ref: ngc-api-key
