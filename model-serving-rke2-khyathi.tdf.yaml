@@ -8,8 +8,7 @@ metadata:
     On-prem RKE2 target for the model-serving IDE apps on khyathi-cluster.
     Namespace model-serving. GPU node jl-vm-589114 (2x RTX PRO 6000)
     advertises nvidia.com/gpu and taints nvidia.com/gpu=true:NoSchedule.
-    The API is reached from Sherpa through the khyathi-bridge Cloudflare
-    connector. The kubeconfig is vault secret khyathi-model-serving-kubeconfig.
+    Sherpa runs in the same cluster (khyathi.lab.7sg.ai). The kubeconfig is vault secret khyathi-model-serving-kubeconfig.
     This file stores the ref only.
   tags:
     provider: onprem
@@ -29,7 +28,7 @@ target:
       type: kubernetes
       providerService: RKE2
       endpoints:
-        api: https://khyathi-api.khyathi-bridge.svc.cluster.local:443
+        api: https://kubernetes.default.svc.cluster.local:443
       defaults:
         namespace: model-serving
       capabilities:
